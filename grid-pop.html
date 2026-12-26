@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grid Pop — PlayVerse</title>
+<style>
+body{margin:0;min-height:100vh;background:#0b0a1a;color:#f6f5ff;font-family:system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;padding:14px;box-sizing:border-box;text-align:center;user-select:none;-webkit-user-select:none}
+a{color:#2ee6d6;align-self:flex-start;font-weight:700;text-decoration:none;padding:8px 0}
+h1{margin:4px 0;font-size:28px}
+p{margin:6px 0;color:#aaa7cc}
+#board{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;width:min(100%,400px);background:#16142e;padding:6px;border-radius:14px;box-sizing:border-box}
+.cell{aspect-ratio:1;border-radius:6px;background:#26234a}
+.cell.on{box-shadow:inset 0 -4px #0004}
+.cell.ghost{opacity:.5}
+#tray{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:min(100%,400px);margin:14px 0}
+.slot{height:110px;display:flex;align-items:center;justify-content:center;border:2px solid #2e2a57;border-radius:14px;touch-action:none;cursor:grab}
+.slot.sel{border-color:#2ee6d6;background:#1f1c40}
+.slot.no{opacity:.35}
+.piece{display:grid;gap:2px;pointer-events:none}
+.piece i{width:17px;height:17px;border-radius:4px}
+#new{min-height:46px;padding:0 24px;border:0;border-radius:99px;background:#7c5cff;color:#fff;font-weight:800;font-size:15px}
+</style>
+</head>
+<body>
+<a href="index.html">← All games</a>
+<h1>Grid Pop</h1>
+<p>Score: <b id="score">0</b> · Best: <b id="best">0</b></p>
+<div id="board"></div>
+<div id="tray"></div>
+<p id="msg" aria-live="polite"></p>
+<button id="new">New game</button>
+<script>
+const N=8, shapes=["1","11","1/1","111","1/1/1","1111","1/1/1/1","11111","1/1/1/1/1","11/11","111/111/111","111/111","11/11/11","10/11","01/11","11/10","11/01","100/100/111","001/001/111","111/100/100","111/001/001","111/010","010/111","10/11/10","01/11/01","110/011","011/110"]
+  .map(s=>s.split('/').flatMap((row,r)=>[...row].flatMap((v,c)=>v==='1'?[[r,c]]:[])));
+const colors=['#ff4fa3','#2ee6d6','#ffb02e','#7c5cff','#4ade80','#38bdf8'];
+const boardEl=document.getElementById('board'), tray=document.getElementById('tray'), msg=document.getElementById('msg');
+let grid, pieces, selected, score, best=0, drag=null;
+try{best=Number(localStorage.getItem('gridpop-best'))||0}catch(e){}
+for(let i=0;i<N*N;i++){const d=document.createElement('div');d.className='cell';boardEl.appendChild(d);}
+const size=p=>[Math.max(...p.shape.map(c=>c[0]))+1, Math.max(...p.shape.map(c=>c[1]))+1];
+const fits=(p,r,c)=>p.shape.every(([y,x])=>r+y>=0&&r+y<N&&c+x>=0&&c+x<N&&!grid[r+y][c+x]);
+const canPlace=p=>grid.some((row,r)=>row.some((_,c)=>fits(p,r,c)));
+function paint(ghost){
+  [...boardEl.children].forEach((el,i)=>{const v=grid[i/N|0][i%N];el.className='cell'+(v?' on':'');el.style.background=v||'';});
+  if(ghost) ghost.p.shape.forEach(([y,x])=>{const el=boardEl.children[(ghost.r+y)*N+ghost.c+x];el.classList.add('ghost');el.style.background=ghost.p.color;});
+}
+function drawTray(){
+  tray.innerHTML='';
+  pieces.forEach((p,i)=>{
+    const slot=document.createElement('div');
+    slot.className='slot'+(i===selected?' sel':'')+(p&&!canPlace(p)?' no':'');
+    if(p){
+      const [h,w]=size(p), el=document.createElement('div');
+      el.className='piece'; el.style.gridTemplateColumns=`repeat(${w},17px)`;
+      for(let y=0;y<h;y++)for(let x=0;x<w;x++){const b=document.createElement('i');if(p.shape.some(c=>c[0]===y&&c[1]===x))b.style.background=p.color;el.appendChild(b);}
+      slot.appendChild(el);
+      slot.onpointerdown=e=>{
+        e.preventDefault(); selected=i; drag={x:e.clientX,y:e.clientY,moved:false,spot:null};
+        [...tray.children].forEach((s,n)=>s.classList.toggle('sel',n===i));
+      };
+    }
+    tray.appendChild(slot);
+  });
+}
+// Piece position (top-left cell) for a pointer, centred on the pointer
+function spotAt(p,x,y){
+  const a=boardEl.children[0].getBoundingClientRect(), b=boardEl.children[1].getBoundingClientRect();
+  const step=b.left-a.left, [h,w]=size(p);
+  const r=Math.round((y-a.top)/step-h/2), c=Math.round((x-a.left)/step-w/2);
+  return fits(p,r,c)?{p,r,c}:null;
+}
+addEventListener('pointermove',e=>{
+  if(!drag) return;
+  if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>10) drag.moved=true;
+  if(drag.moved){
+    const lift=e.pointerType==='touch'?70:0; // keep the piece visible above the finger
+    drag.spot=spotAt(pieces[selected],e.clientX,e.clientY-lift); paint(drag.spot);
+  }
+});
+addEventListener('pointerup',()=>{ if(!drag) return; const d=drag; drag=null; if(d.moved){ d.spot?place(d.spot):paint(); } });
+addEventListener('pointercancel',()=>{drag=null;paint();});
+boardEl.onclick=e=>{
+  if(selected===null||!pieces[selected]) return;
+  const spot=spotAt(pieces[selected],e.clientX,e.clientY);
+  if(spot) place(spot); else msg.textContent='Does not fit there';
+};
+function place({p,r,c}){
+  p.shape.forEach(([y,x])=>grid[r+y][c+x]=p.color);
+  const rows=[],cols=[];
+  for(let i=0;i<N;i++){ if(grid[i].every(Boolean)) rows.push(i); if(grid.every(row=>row[i])) cols.push(i); }
+  rows.forEach(i=>grid[i].fill(''));
+  cols.forEach(i=>grid.forEach(row=>row[i]=''));
+  const lines=rows.length+cols.length;
+  score+=p.shape.length+lines*lines*10;
+  msg.textContent=lines>1?`Combo! ${lines} lines 🎉`:lines?'Line cleared ✨':'';
+  pieces[selected]=null; selected=null;
+  if(pieces.every(x=>!x)) deal();
+  update();
+}
+function deal(){
+  pieces=[0,1,2].map(()=>({shape:shapes[Math.random()*shapes.length|0],color:colors[Math.random()*colors.length|0]}));
+}
+function update(){
+  if(score>best){best=score;try{localStorage.setItem('gridpop-best',best)}catch(e){}}
+  document.getElementById('score').textContent=score;
+  document.getElementById('best').textContent=best;
+  paint(); drawTray();
+  if(!pieces.some(p=>p&&canPlace(p))) msg.textContent=`Game over! Score: ${score}`;
+}
+function reset(){
+  grid=Array.from({length:N},()=>Array(N).fill('')); score=0; selected=null; drag=null; msg.textContent='Drag a shape onto the board';
+  deal(); update();
+}
+document.getElementById('new').onclick=reset;
+reset();
+</script>
+</body>
+</html>

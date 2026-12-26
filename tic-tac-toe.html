@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tic-Tac-Toe — PlayVerse</title>
+<style>
+body{margin:0;min-height:100vh;background:#0b0a1a;color:#f6f5ff;font-family:system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;padding:20px;box-sizing:border-box;text-align:center}
+a{color:#2ee6d6;align-self:flex-start;font-weight:700;text-decoration:none;padding:10px 0}
+#board{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:min(100%,360px)}
+#board button{aspect-ratio:1;font-size:52px;font-weight:900;border:1px solid #2e2a57;border-radius:16px;background:#16142e;color:#2ee6d6;cursor:pointer}
+#board button.o{color:#ff4fa3}
+#board button.win{background:#3b2a80}
+.bar{display:flex;gap:10px;margin-top:20px}
+.bar button{min-height:46px;padding:0 20px;border:0;border-radius:99px;background:#7c5cff;color:#fff;font-weight:800;font-size:15px}
+</style>
+</head>
+<body>
+<a href="index.html">← All games</a>
+<h1>Tic-Tac-Toe</h1>
+<p id="status" aria-live="polite"></p>
+<div id="board"></div>
+<div class="bar"><button id="new">New game</button><button id="mode"></button></div>
+<script>
+const lines=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+const board=document.getElementById('board'), status=document.getElementById('status'), mode=document.getElementById('mode');
+let cells, turn, over, vsComputer=true, timer;
+const winLine=()=>lines.find(([a,b,c])=>cells[a]&&cells[a]===cells[b]&&cells[a]===cells[c]);
+for(let i=0;i<9;i++){
+  const b=document.createElement('button');
+  b.setAttribute('aria-label','Square '+(i+1));
+  b.onclick=()=>{ if(!(vsComputer&&turn==='O')) play(i); };
+  board.appendChild(b);
+}
+function play(i){
+  if(over||cells[i]) return;
+  cells[i]=turn;
+  const b=board.children[i];
+  b.textContent=turn; b.setAttribute('aria-label','Square '+(i+1)+', '+turn);
+  if(turn==='O') b.classList.add('o');
+  const line=winLine();
+  if(line){ over=true; line.forEach(n=>board.children[n].classList.add('win')); status.textContent=turn+' wins! 🎉'; return; }
+  if(cells.every(Boolean)){ over=true; status.textContent="It's a draw"; return; }
+  turn=turn==='X'?'O':'X';
+  status.textContent=turn+"'s turn";
+  if(vsComputer&&turn==='O') timer=setTimeout(computer,400);
+}
+function computer(){
+  const free=cells.map((v,i)=>v?null:i).filter(i=>i!==null);
+  const finishes=p=>free.find(i=>{cells[i]=p;const w=winLine();cells[i]='';return w;});
+  let move=finishes('O') ?? finishes('X');
+  if(move===undefined) move=free.includes(4)?4:free[Math.floor(Math.random()*free.length)];
+  play(move);
+}
+function reset(){
+  clearTimeout(timer);
+  cells=Array(9).fill(''); turn='X'; over=false;
+  [...board.children].forEach((b,i)=>{b.textContent='';b.className='';b.setAttribute('aria-label','Square '+(i+1));});
+  status.textContent="X's turn";
+  mode.textContent=vsComputer?'Play 2 players':'Play computer';
+}
+document.getElementById('new').onclick=reset;
+mode.onclick=()=>{vsComputer=!vsComputer;reset();};
+reset();
+</script>
+</body>
+</html>

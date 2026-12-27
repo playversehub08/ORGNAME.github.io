@@ -37,8 +37,9 @@ p{margin:6px 0;color:#aaa7cc}
 @keyframes shake{25%{transform:translateX(-7px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:1ms!important;transition:none!important}}
 </style>
+<script src="shared/audio.js?v=2026-12-27b"></script>
 </head>
-<body>
+<body data-game="grid-pop">
 <a href="index.html">← All games</a>
 <h1>Grid Pop</h1>
 <p>Score: <b id="score">0</b> · Best: <b id="best">0</b></p>
@@ -47,6 +48,7 @@ p{margin:6px 0;color:#aaa7cc}
 <p id="msg" aria-live="polite"></p>
 <button id="new">New game</button>
 <script>
+const sfx=(name,value)=>window.OGAudio?.sfx?.(name,value);
 const N=8, shapes=["1","11","1/1","111","1/1/1","1111","1/1/1/1","11111","1/1/1/1/1","11/11","111/111/111","111/111","11/11/11","10/11","01/11","11/10","11/01","100/100/111","001/001/111","111/100/100","111/001/001","111/010","010/111","10/11/10","01/11/01","110/011","011/110"]
   .map(s=>s.split('/').flatMap((row,r)=>[...row].flatMap((v,c)=>v==='1'?[[r,c]]:[])));
 const colors=['#ff4fa3','#2ee6d6','#ffb02e','#7c5cff','#4ade80','#38bdf8'];
@@ -81,7 +83,7 @@ function drawTray(){
       slot.appendChild(el);
       slot.onpointerdown=e=>{
         if(busy||drag) return;
-        e.preventDefault(); selected=i;
+        e.preventDefault(); selected=i; sfx('pickup');
         drag={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false,spot:null,el:null,slot};
         [...tray.children].forEach((n,k)=>n.classList.toggle('sel',k===i));
       };
@@ -126,7 +128,7 @@ function release(e,cancelled){
   d.el.classList.add('fly');
   if(spot) move(d.el, m.left+spot.c*m.step, m.top+spot.r*m.step);
   else { const r=d.slot.getBoundingClientRect(); move(d.el, r.left+(r.width-d.el.offsetWidth)/2, r.top+(r.height-d.el.offsetHeight)/2); }
-  timer=setTimeout(()=>{ d.el.remove(); busy=false; if(spot) place(spot); else { paint(); drawTray(); } },130);
+  timer=setTimeout(()=>{ d.el.remove(); busy=false; if(spot) place(spot); else { sfx('wrong'); paint(); drawTray(); } },130);
 }
 addEventListener('pointerup',e=>release(e,false));
 addEventListener('pointercancel',e=>release(e,true));
@@ -147,7 +149,7 @@ function blast(rows,cols,color){
 boardEl.onclick=e=>{
   if(busy||selected===null||!pieces[selected]) return;
   const spot=spotAt(pieces[selected],e.clientX,e.clientY);
-  if(spot) place(spot); else msg.textContent='Does not fit there';
+  if(spot) place(spot); else { sfx('wrong'); msg.textContent='Does not fit there'; }
 };
 function place({p,r,c}){
   p.shape.forEach(([y,x])=>grid[r+y][c+x]=p.color);
@@ -158,6 +160,7 @@ function place({p,r,c}){
   rows.forEach(i=>grid[i].fill(''));
   cols.forEach(i=>grid.forEach(row=>row[i]=''));
   score+=gained;
+  sfx(lines?'boom':'place'); if(lines>1) sfx('combo',lines);
   msg.textContent=lines>1?`Combo! ${lines} lines 🎉`:lines?'Line cleared ✨':'';
   pieces[selected]=null; selected=null;
   if(pieces.every(x=>!x)) deal();
@@ -181,7 +184,7 @@ function update(){
   document.getElementById('score').textContent=score;
   document.getElementById('best').textContent=best;
   paint(); drawTray();
-  if(!pieces.some(p=>p&&canPlace(p))) msg.textContent=`Game over! Score: ${score}`;
+  if(!pieces.some(p=>p&&canPlace(p))) { msg.textContent=`Game over! Score: ${score}`; sfx('over'); }
 }
 function reset(){
   grid=Array.from({length:N},()=>Array(N).fill('')); score=0; selected=null; clearTimeout(timer); busy=false; drag=null; document.querySelectorAll('.drag,.fx,.pop').forEach(n=>n.remove()); msg.textContent='Drag a shape onto the board';

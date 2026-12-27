@@ -15,8 +15,9 @@ button{font:800 16px system-ui,sans-serif;color:#1c1633;background:#fffdf8;borde
 button:active{transform:translate(3px,3px);box-shadow:none}
 .big{width:100%;height:280px;font-size:30px}
 </style>
+<script src="shared/audio.js?v=2026-12-27b"></script>
 </head>
-<body>
+<body data-game="dot-guess">
 <main>
 <a href="index.html">← All games</a>
 <h1>Dot Guess</h1>
@@ -24,6 +25,7 @@ button:active{transform:translate(3px,3px);box-shadow:none}
 <div id="area"></div>
 </main>
 <script>
+const sfx=(name,value)=>window.OGAudio?.sfx?.(name,value);
 const area=document.getElementById('area'), msg=document.getElementById('msg');
 const rand=n=>Math.floor(Math.random()*n);
 function button(text,fn,cls){const b=document.createElement('button');b.textContent=text;b.className=cls||'';b.onclick=fn;area.appendChild(b);return b;}
@@ -34,6 +36,7 @@ function round(){
   box.style.cssText='position:relative;height:300px;border:2px solid #1c1633;border-radius:24px;background:#fffdf8';
   for(let i=0;i<n;i++){const d=document.createElement('i');d.style.cssText='position:absolute;width:11px;height:11px;border-radius:50%;background:#9b80ff;left:'+(4+Math.random()*88)+'%;top:'+(4+Math.random()*88)+'%';box.appendChild(d);}
   area.appendChild(box);
+  sfx('dots');
   setTimeout(()=>{
     area.innerHTML='';msg.textContent='How many dots were there?';
     const input=document.createElement('input');input.type='number';input.min=0;input.setAttribute('aria-label','Your guess');
@@ -42,6 +45,7 @@ function round(){
     button('Check',()=>{
       if(input.value==='')return;
       const off=Math.abs(n-Number(input.value));
+      sfx(off===0?'win':off<=5?'correct':'wrong');
       msg.textContent='There were '+n+'. '+(off===0?'Perfect! 🎯':'You were off by '+off+'.');
       area.innerHTML='';button('Next round',round);
     });

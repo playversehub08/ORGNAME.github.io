@@ -15,8 +15,9 @@ button{font:800 16px system-ui,sans-serif;color:#1c1633;background:#fffdf8;borde
 button:active{transform:translate(3px,3px);box-shadow:none}
 .big{width:100%;height:280px;font-size:30px}
 </style>
+<script src="shared/audio.js?v=2026-12-27b"></script>
 </head>
-<body>
+<body data-game="ten-seconds">
 <main>
 <a href="index.html">← All games</a>
 <h1>Ten Seconds</h1>
@@ -24,15 +25,17 @@ button:active{transform:translate(3px,3px);box-shadow:none}
 <div id="area"></div>
 </main>
 <script>
+const sfx=(name,value)=>window.OGAudio?.sfx?.(name,value);
 const area=document.getElementById('area'), msg=document.getElementById('msg');
 const rand=n=>Math.floor(Math.random()*n);
 function button(text,fn,cls){const b=document.createElement('button');b.textContent=text;b.className=cls||'';b.onclick=fn;area.appendChild(b);return b;}
 let start=null;
 msg.textContent='Stop the hidden clock at exactly 10 seconds.';
 const b=button('Start',()=>{
-  if(start===null){start=performance.now();b.textContent='Stop';msg.textContent='Count in your head…';return;}
+  if(start===null){start=performance.now();sfx('tickOn');b.textContent='Stop';msg.textContent='Count in your head…';return;}
   const t=(performance.now()-start)/1000, off=Math.abs(t-10);
   start=null;b.textContent='Try again';
+  sfx('tickOff'); setTimeout(()=>sfx(off<.5?'win':'wrong'),250);
   msg.textContent=t.toFixed(2)+' s. '+(off<.1?'Amazing! 🤯':off<.5?'So close! 👏':'Off by '+off.toFixed(2)+' s');
 },'big');
 </script>

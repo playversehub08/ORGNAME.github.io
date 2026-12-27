@@ -14,14 +14,16 @@ a{color:#2ee6d6;align-self:flex-start;font-weight:700;text-decoration:none;paddi
 .bar{display:flex;gap:10px;margin-top:20px}
 .bar button{min-height:46px;padding:0 20px;border:0;border-radius:99px;background:#7c5cff;color:#fff;font-weight:800;font-size:15px}
 </style>
+<script src="shared/audio.js?v=2026-12-27b"></script>
 </head>
-<body>
+<body data-game="tic-tac-toe">
 <a href="index.html">← All games</a>
 <h1>Tic-Tac-Toe</h1>
 <p id="status" aria-live="polite"></p>
 <div id="board"></div>
 <div class="bar"><button id="new">New game</button><button id="mode"></button></div>
 <script>
+const sfx=(name,value)=>window.OGAudio?.sfx?.(name,value);
 const lines=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
 const board=document.getElementById('board'), status=document.getElementById('status'), mode=document.getElementById('mode');
 let cells, turn, over, vsComputer=true, timer;
@@ -38,9 +40,10 @@ function play(i){
   const b=board.children[i];
   b.textContent=turn; b.setAttribute('aria-label','Square '+(i+1)+', '+turn);
   if(turn==='O') b.classList.add('o');
+  sfx(turn==='X'?'markX':'markO');
   const line=winLine();
-  if(line){ over=true; line.forEach(n=>board.children[n].classList.add('win')); status.textContent=turn+' wins! 🎉'; return; }
-  if(cells.every(Boolean)){ over=true; status.textContent="It's a draw"; return; }
+  if(line){ over=true; line.forEach(n=>board.children[n].classList.add('win')); status.textContent=turn+' wins! 🎉'; sfx(vsComputer&&turn==='O'?'over':'win'); return; }
+  if(cells.every(Boolean)){ over=true; status.textContent="It's a draw"; sfx('draw'); return; }
   turn=turn==='X'?'O':'X';
   status.textContent=turn+"'s turn";
   if(vsComputer&&turn==='O') timer=setTimeout(computer,400);
@@ -59,7 +62,7 @@ function reset(){
   status.textContent="X's turn";
   mode.textContent=vsComputer?'Play 2 players':'Play computer';
 }
-document.getElementById('new').onclick=reset;
+document.getElementById('new').onclick=()=>{sfx('click');reset();};
 mode.onclick=()=>{vsComputer=!vsComputer;reset();};
 reset();
 </script>

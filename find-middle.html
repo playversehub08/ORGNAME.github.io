@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Find the Middle — PlayVerse</title>
+<style>
+body{margin:0;background:#fff6e6;color:#1c1633;font-family:system-ui,sans-serif;text-align:center;padding:16px;-webkit-user-select:none;user-select:none}
+main{max-width:420px;margin:auto}
+a{display:block;text-align:left;color:#1c1633;font-weight:800;text-decoration:none;padding:8px 0}
+h1{margin:8px 0;font-size:32px}
+#msg{min-height:3em;font-size:18px;line-height:1.5}
+#area{position:relative;margin:12px 0}
+button{font:800 16px system-ui,sans-serif;color:#1c1633;background:#fffdf8;border:2px solid #1c1633;border-radius:18px;box-shadow:3px 3px 0 #1c1633;min-height:48px;padding:0 22px;cursor:pointer;touch-action:manipulation}
+button:active{transform:translate(3px,3px);box-shadow:none}
+.big{width:100%;height:280px;font-size:30px}
+</style>
+</head>
+<body>
+<main>
+<a href="index.html">← All games</a>
+<h1>Find the Middle</h1>
+<p id="msg" aria-live="polite"></p>
+<div id="area"></div>
+</main>
+<script>
+const area=document.getElementById('area'), msg=document.getElementById('msg');
+const rand=n=>Math.floor(Math.random()*n);
+function button(text,fn,cls){const b=document.createElement('button');b.textContent=text;b.className=cls||'';b.onclick=fn;area.appendChild(b);return b;}
+function round(){
+  area.innerHTML='';msg.textContent='Tap the exact middle of the line.';
+  const width=40+rand(55), left=rand(100-width);
+  const box=document.createElement('div');
+  box.style.cssText='position:relative;height:240px;cursor:crosshair;touch-action:manipulation';
+  const line=document.createElement('div');
+  line.style.cssText='position:absolute;top:116px;height:8px;border-radius:4px;background:#1c1633;left:'+left+'%;width:'+width+'%';
+  box.appendChild(line);area.appendChild(box);
+  function mark(x,color){const m=document.createElement('i');m.style.cssText='position:absolute;top:95px;width:4px;height:50px;margin-left:-2px;background:'+color+';left:'+x+'px';box.appendChild(m);}
+  box.onclick=e=>{
+    box.onclick=null;
+    const l=line.getBoundingClientRect(), x=e.clientX-box.getBoundingClientRect().left, mid=line.offsetLeft+l.width/2;
+    mark(x,'#ff6a52');mark(mid,'#22a87c');
+    const score=Math.max(0,Math.round(100-Math.abs(x-mid)/(l.width/2)*100));
+    msg.textContent='Accuracy: '+score+'% (green is the middle)';
+    button('Next line',round);
+  };
+}
+round();
+</script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ten Seconds — PlayVerse</title>
+<style>
+body{margin:0;background:#fff6e6;color:#1c1633;font-family:system-ui,sans-serif;text-align:center;padding:16px;-webkit-user-select:none;user-select:none}
+main{max-width:420px;margin:auto}
+a{display:block;text-align:left;color:#1c1633;font-weight:800;text-decoration:none;padding:8px 0}
+h1{margin:8px 0;font-size:32px}
+#msg{min-height:3em;font-size:18px;line-height:1.5}
+#area{position:relative;margin:12px 0}
+button{font:800 16px system-ui,sans-serif;color:#1c1633;background:#fffdf8;border:2px solid #1c1633;border-radius:18px;box-shadow:3px 3px 0 #1c1633;min-height:48px;padding:0 22px;cursor:pointer;touch-action:manipulation}
+button:active{transform:translate(3px,3px);box-shadow:none}
+.big{width:100%;height:280px;font-size:30px}
+</style>
+</head>
+<body>
+<main>
+<a href="index.html">← All games</a>
+<h1>Ten Seconds</h1>
+<p id="msg" aria-live="polite"></p>
+<div id="area"></div>
+</main>
+<script>
+const area=document.getElementById('area'), msg=document.getElementById('msg');
+const rand=n=>Math.floor(Math.random()*n);
+function button(text,fn,cls){const b=document.createElement('button');b.textContent=text;b.className=cls||'';b.onclick=fn;area.appendChild(b);return b;}
+let start=null;
+msg.textContent='Stop the hidden clock at exactly 10 seconds.';
+const b=button('Start',()=>{
+  if(start===null){start=performance.now();b.textContent='Stop';msg.textContent='Count in your head…';return;}
+  const t=(performance.now()-start)/1000, off=Math.abs(t-10);
+  start=null;b.textContent='Try again';
+  msg.textContent=t.toFixed(2)+' s. '+(off<.1?'Amazing! 🤯':off<.5?'So close! 👏':'Off by '+off.toFixed(2)+' s');
+},'big');
+</script>
+</body>
+</html>

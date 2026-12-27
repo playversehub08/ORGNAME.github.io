@@ -1,109 +1,126 @@
-/* PlayVerse: root style.css
-   Page rules are limited to the home page (body.pv) and source.html,
-   so game pages are not restyled. */
+/* PlayVerse — "Toybox Universe"
+   Page rules apply only to the homepage (body.pv) and source.html. */
 
+/* 1. Base */
 body.pv, body:has(.source-main) {
-  --bg: #0b0a1a; --panel: #16142e; --panel-2: #1f1c40;
-  --ink: #f6f5ff; --paper: #0b0a1a; --muted: #aaa7cc; --line: #2e2a57;
-  --violet: #7c5cff; --pink: #ff4fa3; --cyan: #2ee6d6; --orange: #ffb02e;
-  margin: 0; min-height: 100vh; color-scheme: dark;
-  background: radial-gradient(900px 500px at 10% -5%, #7c5cff38, transparent 70%),
-              radial-gradient(700px 450px at 100% 10%, #ff4fa32b, transparent 70%), var(--bg);
-  color: var(--ink);
-  font-family: ui-rounded, "Segoe UI", system-ui, -apple-system, sans-serif;
+  --ink: #1c1633; --paper: #fff6e6; --white: #fffdf8; --muted: #5d5670; --line: #1c1633;
+  --tomato: #ff6a52; --sun: #ffcb3d; --mint: #4fdcaa; --sky: #6cc4ff; --grape: #9b80ff; --pink: #ff8cc8;
+  --orange: #c93d22;
+  --display: "Trebuchet MS", ui-rounded, system-ui, sans-serif;
+  --serif: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  margin: 0; min-height: 100vh; color-scheme: light; overflow-x: hidden;
+  background: radial-gradient(#1c163322 1.2px, transparent 1.4px) 0 0 / 24px 24px, var(--paper);
+  color: var(--ink); font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 .pv *, .pv *::before, .pv *::after { box-sizing: border-box; }
 .pv [hidden] { display: none !important; }
 .pv a, .source-main a { color: inherit; }
-.pv :focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
 .pv h1, .pv h2, .pv h3, .pv p { margin: 0; }
-
-.pv .skip-link { position: absolute; left: 12px; top: -80px; z-index: 30; background: var(--cyan); color: #06201d; padding: 10px 16px; border-radius: 10px; font-weight: 800; }
+.pv :focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
+.pv .skip-link { position: absolute; left: 12px; top: -90px; z-index: 50; padding: 10px 16px; background: var(--ink); color: var(--white); border-radius: 12px; }
 .pv .skip-link:focus { top: 12px; }
+.site-header, .home-main, .site-footer { max-width: 1160px; margin-inline: auto; padding-inline: 16px; box-sizing: border-box; }
 
-/* Header, shared with source.html */
-.site-header, .home-main, .site-footer { max-width: 1180px; margin-inline: auto; padding-inline: 16px; box-sizing: border-box; }
-.site-header { min-height: 72px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-block: 12px; }
-.brand, .pv-brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-size: 21px; font-weight: 900; letter-spacing: .5px; }
-.pv-logo { width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; background: linear-gradient(135deg, var(--violet), var(--pink)); color: #fff; font-size: 14px; box-shadow: 0 6px 20px #7c5cff66; }
-.pv-brand b { background: linear-gradient(90deg, var(--cyan), var(--pink)); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.site-nav { display: flex; align-items: center; gap: 18px; font-size: 14px; font-weight: 700; }
-.site-nav a { text-decoration: none; padding-block: 10px; color: var(--muted); }
-.site-nav a:hover { color: var(--cyan); }
+/* 2. Header and logo */
+.site-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; padding-block: 16px; }
+.brand, .pv-brand { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; font: 900 26px/1 var(--display); letter-spacing: -1px; }
+.pv-brand em { font: italic 700 28px/1 var(--serif); color: var(--orange); }
+.pv-brand svg { width: 44px; height: 44px; }
+.pv-ring { transform-origin: 24px 24px; animation: spin 9s linear infinite; }
+.site-nav { display: flex; align-items: center; gap: 16px; font-weight: 800; font-size: 14px; }
+.site-nav a { text-decoration: none; padding-block: 10px; }
 
-/* Search and categories */
-.pv-search { position: relative; order: 3; width: 100%; }
-.pv-search span { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); pointer-events: none; }
-.pv-search input { width: 100%; height: 48px; padding: 0 16px 0 44px; border-radius: 99px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); font: inherit; font-size: 16px; }
-.pv-search input:focus { border-color: var(--violet); box-shadow: 0 0 0 4px #7c5cff33; outline: none; }
-.pv-cats { display: flex; gap: 10px; overflow-x: auto; padding: 6px 2px 14px; scrollbar-width: none; }
-.pv-cats button { flex: none; min-height: 44px; padding: 0 18px; border-radius: 99px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); font: inherit; font-size: 14px; font-weight: 800; cursor: pointer; transition: transform .2s, background .2s; }
-.pv-cats button:hover { transform: translateY(-2px); background: var(--panel-2); }
-.pv-cats button[aria-pressed="true"] { background: linear-gradient(135deg, var(--violet), var(--pink)); border-color: transparent; color: #fff; }
+/* 3. Buttons and search */
+.pv-btn, .pv-cats button { min-height: 46px; padding: 0 18px; border: 2px solid var(--ink); border-radius: 99px; background: var(--white); color: var(--ink); font: 800 14px var(--display); box-shadow: 3px 3px 0 var(--ink); cursor: pointer; transition: transform .15s, box-shadow .15s, background .2s; }
+.pv-btn:hover, .pv-cats button:hover { transform: translate(-2px, -2px); box-shadow: 5px 5px 0 var(--ink); }
+.pv-btn:active, .pv-cats button:active { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--ink); }
+.pv-search { order: 3; width: 100%; }
+.pv-search input { width: 100%; height: 50px; padding: 0 20px; border: 2px solid var(--ink); border-radius: 99px; background: var(--white); color: var(--ink); font: 16px system-ui, sans-serif; box-shadow: 3px 3px 0 var(--ink); }
+.pv-search input:focus { box-shadow: 5px 5px 0 var(--grape); outline: none; }
 
-/* Featured banner */
-.pv-hero { display: grid; gap: 20px; margin-top: 8px; padding: 20px; border: 1px solid var(--line); border-radius: 24px; background: linear-gradient(135deg, #2a1d69, #3b1452 55%, #11243f); overflow: hidden; animation: pv-rise .6s ease both; }
-.pv-tag { display: inline-block; padding: 6px 12px; border-radius: 99px; background: var(--orange); color: #261600; font-size: 11px; font-weight: 900; letter-spacing: 1px; text-transform: uppercase; }
-.pv-hero h1 { font-size: clamp(34px, 8vw, 60px); line-height: 1.05; margin-block: 14px 10px; letter-spacing: -1px; }
-.pv-hero p { color: #d8d5f5; line-height: 1.6; }
-.pv-play { display: inline-flex; align-items: center; justify-content: center; min-height: 50px; margin-top: 20px; padding: 0 30px; border-radius: 99px; background: var(--cyan); text-decoration: none; font-weight: 900; box-shadow: 0 8px 28px #2ee6d655; transition: transform .2s, box-shadow .2s; }
-.pv .pv-play { color: #052421; }
-.pv-play:hover { transform: translateY(-3px) scale(1.03); box-shadow: 0 12px 34px #2ee6d688; }
-.pv-hero-art { display: block; height: 220px; border-radius: 18px; overflow: hidden; }
-.pv-hero-art svg { width: 100%; height: 100%; animation: pv-float 5s ease-in-out infinite; }
+/* 4. Hero */
+.pv-hero { display: grid; gap: 24px; padding-block: 18px 8px; }
+.pv-hero h1 { font: 900 clamp(42px, 11vw, 76px)/.98 var(--display); letter-spacing: -.045em; }
+.pv-hero h1 em { font: italic 700 1em var(--serif); background: linear-gradient(transparent 68%, var(--sun) 68% 92%, transparent 92%); }
+.pv-hero p { margin-block: 16px 22px; font-size: 16px; line-height: 1.65; color: var(--muted); max-width: 42ch; }
+.pv-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.pv .pv-btn.primary { background: var(--tomato); text-decoration: none; display: inline-flex; align-items: center; }
 
-/* Sections and cards */
-.pv-section { margin-top: 36px; scroll-margin-top: 16px; }
-.pv-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 14px; }
-.pv-heading h2 { font-size: 22px; font-weight: 900; }
-.pv-heading p { color: var(--muted); font-size: 13px; }
-.pv-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
-.game-card { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 18px; overflow: hidden; background: var(--panel); text-decoration: none; transition: transform .25s, border-color .25s, box-shadow .25s; animation: pv-rise .5s ease both; }
-.game-card:hover { transform: translateY(-6px); border-color: var(--violet); box-shadow: 0 16px 36px #7c5cff4d; }
-.game-preview { display: block; position: relative; height: 190px; overflow: hidden; }
-.game-preview svg { display: block; width: 100%; height: 100%; transition: transform .35s; }
-.game-card:hover .game-preview svg { transform: scale(1.08); }
-.preview-labyrinth { background: linear-gradient(135deg, #d9f99d, #4ade80); }
-.preview-snake { background: linear-gradient(135deg, #bbf7d0, #2dd4bf); }
-.preview-memory { background: linear-gradient(135deg, #f5d0fe, #c084fc); }
-.preview-mole { background: linear-gradient(135deg, #fde68a, #fb923c); }
-.preview-flap { background: linear-gradient(135deg, #bae6fd, #38bdf8); }
-.preview-blocks { background: linear-gradient(135deg, #c7d2fe, #818cf8); }
-.card-info { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 18px; }
-.card-info h3 { font-size: 19px; margin-bottom: 4px; }
-.card-info p { color: var(--muted); font-size: 13px; line-height: 1.5; }
-.play-arrow { flex: none; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: var(--panel-2); font-size: 14px; transition: background .2s, transform .2s; }
-.game-card:hover .play-arrow { background: var(--pink); transform: scale(1.12); }
-.pv-empty { padding: 40px 16px; text-align: center; border: 1px dashed var(--line); border-radius: 18px; color: var(--muted); }
+/* 5. Toybox: draggable planets */
+.pv-toybox { position: relative; height: 360px; border: 2px solid var(--ink); border-radius: 32px; background: var(--ink); box-shadow: 6px 6px 0 var(--grape); overflow: hidden; }
+.pv-toybox::before { content: ""; position: absolute; inset: 0; background: radial-gradient(#fff9 1px, transparent 1.5px) 0 0 / 47px 53px; opacity: .5; }
+.pv-hint { position: absolute; inset: auto 0 12px; text-align: center; color: #fff; font: italic 14px var(--serif); pointer-events: none; }
+.pv .toy { position: absolute; left: 0; top: 0; width: 72px; height: 72px; display: grid; place-items: center; border-radius: 50%; background: var(--c); color: var(--ink); text-decoration: none; font-size: 32px; box-shadow: inset -8px -9px 0 #0002; cursor: grab; touch-action: none; user-select: none; -webkit-user-drag: none; }
+.toy span { display: block; animation: bob 3s ease-in-out infinite; }
+.toy:active { cursor: grabbing; }
 
-.pv-about { margin-block: 44px; padding: 24px; border-radius: 20px; background: var(--panel); border: 1px solid var(--line); scroll-margin-top: 16px; }
-.pv-about h2 { font-size: 24px; margin-bottom: 10px; }
-.pv-about p { color: var(--muted); line-height: 1.7; margin-bottom: 14px; }
-.pv-about a { font-weight: 800; }
+/* 6. Marquee of popular picks */
+.pv-popular { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 30px; }
+.pv-popular strong { font: italic 700 20px var(--serif); margin-right: 4px; }
+.pv .pv-popular a { padding: 9px 16px; border: 2px dashed var(--ink); border-radius: 99px; text-decoration: none; font-weight: 800; font-size: 14px; transition: transform .2s, background .2s; }
+.pv .pv-popular a:hover { background: var(--sun); transform: rotate(-4deg) scale(1.06); }
 
-.site-footer { border-top: 1px solid var(--line); padding-block: 24px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; font-size: 12px; color: var(--muted); }
+/* 7. Categories */
+.pv-section { margin-top: 36px; scroll-margin-top: 12px; }
+.pv-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.pv-heading h2 { font: 900 30px var(--display); letter-spacing: -1px; }
+.pv-heading p { font: italic 15px var(--serif); color: var(--muted); }
+.pv-cats { display: flex; gap: 12px; overflow-x: auto; padding: 14px 4px 20px 2px; scrollbar-width: none; }
+.pv-cats button { flex: none; }
+.pv-cats button[aria-pressed="true"] { background: var(--ink); color: var(--white); box-shadow: 3px 3px 0 var(--tomato); }
+
+/* 8. Game collage */
+.pv-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: dense; gap: 16px; }
+.game-card { --tilt: -1deg; position: relative; display: flex; flex-direction: column; min-width: 0; padding: 8px; border: 2px solid var(--ink); border-radius: 24px; background: var(--c); text-decoration: none; box-shadow: 4px 4px 0 var(--ink); transform: perspective(700px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) rotate(var(--tilt)); transition: transform .2s, box-shadow .2s; animation: pop .5s backwards; }
+.game-card:nth-child(even) { --tilt: 1deg; }
+.game-card:nth-child(1), .game-card:nth-child(8) { grid-column: span 2; }
+.game-card:hover, .game-card:focus-visible { --tilt: 0deg; box-shadow: 9px 10px 0 var(--ink); z-index: 2; }
+.game-preview { display: flex; flex: 1; min-height: 130px; align-items: center; justify-content: center; border-radius: 17px; background: #fff7; overflow: hidden; }
+.game-preview svg { width: 100%; height: 150px; transition: transform .35s cubic-bezier(.3, 1.8, .5, 1); }
+.game-card:hover svg { transform: scale(1.12) rotate(-3deg); }
+.card-info { padding: 12px 6px 6px; }
+.card-info h3 { font: 900 18px var(--display); letter-spacing: -.3px; }
+.card-info p { margin-top: 3px; font-size: 12px; line-height: 1.45; }
+.play-arrow { position: absolute; top: -8px; right: -5px; padding: 6px 12px; border: 2px solid var(--ink); border-radius: 99px; background: var(--white); font: 900 12px var(--display); transform: rotate(8deg); transition: transform .25s, background .2s; }
+.game-card:hover .play-arrow { background: var(--sun); transform: rotate(-6deg) scale(1.15); }
+.pv-grid.filtered .game-card { grid-column: auto; }
+.pv-empty { margin-top: 8px; padding: 40px 16px; text-align: center; border: 2px dashed var(--ink); border-radius: 24px; font: italic 18px var(--serif); }
+
+/* 9. About and footer */
+.pv-about { margin-block: 56px 40px; padding: 28px 22px; border: 2px solid var(--ink); border-radius: 32px; background: var(--sun); box-shadow: 6px 6px 0 var(--ink); transform: rotate(-.7deg); scroll-margin-top: 16px; }
+.pv-about h2 { font: italic 700 30px/1.15 var(--serif); }
+.pv-about p { margin-block: 12px; line-height: 1.7; max-width: 58ch; }
+.pv-about a { font-weight: 900; text-underline-offset: 4px; }
+.site-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; padding-block: 24px 32px; font-size: 12px; color: var(--muted); }
 .site-footer p { margin: 0; }
 
-/* source.html */
+/* 10. source.html */
 .source-main { max-width: 800px; margin-inline: auto; padding: 40px 20px 60px; }
-.source-main h1 { font-size: clamp(36px, 6vw, 58px); margin: 0 0 20px; }
+.source-main h1 { font: 900 clamp(36px, 6vw, 58px)/1.05 var(--display); margin: 0 0 20px; }
 .source-main h2 { margin-top: 36px; font-size: 22px; }
 .source-main p, .source-main li { line-height: 1.8; color: var(--muted); }
-.source-main li { margin: 14px 0; }
 
-@media (min-width: 600px) {
-  .site-header, .home-main, .site-footer { padding-inline: 28px; }
-  .pv-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
-}
-@media (min-width: 900px) {
-  .pv-search { order: 0; width: auto; flex: 1; max-width: 460px; }
-  .pv-hero { grid-template-columns: 1fr 1.1fr; align-items: center; padding: 36px; }
-  .pv-hero-art { height: 320px; }
-  .pv-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+/* 11. Larger screens */
+@media (min-width: 760px) {
+  .site-header, .home-main, .site-footer { padding-inline: 32px; }
+  .pv-search { order: 0; width: auto; flex: 1; max-width: 420px; }
+  .pv-hero { grid-template-columns: 1fr 1.05fr; align-items: center; gap: 44px; padding-block: 32px; }
+  .pv-toybox { height: 440px; }
+  .pv-grid { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 24px; }
+  .game-card, .pv-grid.filtered .game-card { grid-column: span 4; }
+  .game-card:nth-child(1), .game-card:nth-child(7) { grid-column: span 7; }
+  .game-card:nth-child(2), .game-card:nth-child(6) { grid-column: span 5; }
+  .game-card:nth-child(8) { grid-column: span 12; }
+  .pv-grid.filtered .game-card { grid-column: span 4; }
+  .game-preview svg { height: 190px; }
+  .card-info h3 { font-size: 23px; }
+  .card-info p { font-size: 14px; }
 }
 
-@keyframes pv-rise { from { opacity: 0; translate: 0 18px; } }
-@keyframes pv-float { 50% { transform: translateY(-8px); } }
+/* 12. Motion */
+@keyframes spin { to { rotate: 360deg; } }
+@keyframes bob { 50% { transform: translateY(-5px) rotate(8deg); } }
+@keyframes pop { from { opacity: 0; scale: .85; translate: 0 24px; } }
 @media (prefers-reduced-motion: reduce) {
-  .pv *, .pv *::before, .pv *::after { animation: none !important; transition: none !important; }
+  .pv *, .pv *::before { animation: none !important; transition: none !important; }
 }

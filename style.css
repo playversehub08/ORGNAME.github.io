@@ -129,3 +129,40 @@ body.pv, body:has(.source-main) {
 @media (prefers-reduced-motion: reduce) {
   .pv *, .pv *::before { animation: none !important; transition: none !important; }
 }
+
+/* 13. Vivid theme: colour and movement */
+body.pv { background:
+  radial-gradient(#1c163318 1.2px, transparent 1.4px) 0 0 / 24px 24px,
+  radial-gradient(600px 500px at 0% 0%, #ff8cc8aa, transparent 70%),
+  radial-gradient(600px 500px at 100% 8%, #6cc4ffaa, transparent 70%),
+  radial-gradient(700px 600px at 0% 45%, #ffcb3d88, transparent 70%),
+  radial-gradient(700px 600px at 100% 70%, #9b80ff88, transparent 70%),
+  radial-gradient(700px 500px at 20% 100%, #4fdcaa88, transparent 70%),
+  #fff4f0; }
+.pv .pv-hero h1 em { background: linear-gradient(90deg, #d6246e, #7b3fe4, #0a78c2, #d6246e) 0 0 / 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: .1em; animation: flow 7s linear infinite; }
+.pv .pv-hero p { color: var(--ink); }
+.pv .pv-btn.primary { background: linear-gradient(120deg, #ffcb3d, #ff6a52, #ff8cc8); }
+.pv #surprise { background: linear-gradient(120deg, #4fdcaa, #6cc4ff); }
+.pv-toybox { background: radial-gradient(circle at 15% 20%, #ff4fa3, transparent 45%), radial-gradient(circle at 90% 15%, #00c2ff, transparent 45%), radial-gradient(circle at 75% 95%, #ff9f1c, transparent 45%), radial-gradient(circle at 10% 90%, #19d69a, transparent 40%), #4b25c9; box-shadow: 8px 8px 0 var(--ink); }
+.pv .toy { border: 3px solid #fff; box-shadow: inset -8px -9px 0 #0002, 0 0 22px #ffffffaa; }
+.pv .pv-hero .pv-hint { margin: 0; color: #fff; font-weight: 700; text-shadow: 0 1px 4px #0009; }
+.pv-popular a:nth-of-type(1) { background: #ffcb3d; }
+.pv-popular a:nth-of-type(2) { background: #6cc4ff; }
+.pv-popular a:nth-of-type(3) { background: #ff8cc8; }
+.pv-cats button:nth-child(2) { background: #d9ceff; }
+.pv-cats button:nth-child(3) { background: #ffd2c9; }
+.pv-cats button:nth-child(4) { background: #ffe9a3; }
+.pv-cats button:nth-child(5) { background: #c3f3e0; }
+.pv .game-card { background: linear-gradient(160deg, color-mix(in srgb, var(--c), white 35%), var(--c)); box-shadow: 6px 7px 0 var(--ink); }
+.pv .game-card:hover { box-shadow: 10px 12px 0 var(--ink); }
+.pv .game-preview { background: repeating-conic-gradient(from 0deg at 50% 60%, #ffffffb0 0 10deg, #ffffff55 10deg 20deg); border: 2px solid var(--ink); }
+.pv .game-preview svg { filter: drop-shadow(0 7px 4px #1c163340); }
+.pv .game-card:nth-child(3n) svg { animation: float 3.2s ease-in-out infinite; }
+.pv .game-card:nth-child(3n+1) svg { animation: float 3.8s .5s ease-in-out infinite; }
+.pv .game-card:nth-child(3n+2) svg { animation: float 4.4s 1s ease-in-out infinite; }
+.pv .play-arrow { background: var(--ink); color: #fff; }
+.pv .game-card:hover .play-arrow { background: #fff; color: var(--ink); }
+.pv-about { background: linear-gradient(120deg, #ffcb3d, #ff9a7a, #ff8cc8); }
+@keyframes flow { to { background-position: 300% 0; } }
+@keyframes float { 50% { translate: 0 -7px; } }
+@media (prefers-reduced-motion: reduce) { .pv .game-card svg, .pv .pv-hero h1 em { animation: none !important; } }
